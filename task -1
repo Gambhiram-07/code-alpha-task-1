@@ -1,0 +1,32 @@
+# task1_network_sniffer.py
+from scapy.all import sniff, IP, TCP, UDP
+
+def packet_callback(packet):
+    # Check if packet has an IP layer
+    if IP in packet:
+        ip_src = packet[IP].src
+        ip_dst = packet[IP].dst
+        proto = packet[IP].proto
+
+        # Protocol name
+        if proto == 6:
+            protocol = "TCP"
+        elif proto == 17:
+            protocol = "UDP"
+        else:
+            protocol = str(proto)
+
+        print(f"[+] Source: {ip_src} --> Destination: {ip_dst} | Protocol: {protocol}")
+
+        # Print payload if available
+        if packet.haslayer(TCP) or packet.haslayer(UDP):
+            try:
+                payload = bytes(packet[TCP].payload)
+                if payload:
+                    print(f"    Payload: {payload[:50]} ...")  # limit output
+            except Exception as e:
+                print(f"    [!] Could not extract payload: {e}")
+
+# Capture 20 packets (you can increase)
+print("Starting packet capture... (Press Ctrl+C to stop)")
+sniff(prn=packet_callback, count=20)
